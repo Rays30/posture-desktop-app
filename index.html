@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AI Posture Coach</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css"> 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Setup Modal -->
+    <div id="setup-modal" class="hidden">
+        <div class="modal-content">
+            <h1>Posture Coach Setup</h1>
+            <p>Choose your session mode to begin.</p>
+            <div id="mode-selector">
+                <input type="radio" id="mode-timed" name="session-mode" value="timed" checked>
+                <label for="mode-timed">Set Time</label>
+                <input type="radio" id="mode-free" name="session-mode" value="free">
+                <label for="mode-free">Free Run</label>
+            </div>
+            <div class="input-group" id="duration-group">
+                <label for="session-duration">Duration (min):</label>
+                <input type="number" id="session-duration" value="25" min="1">
+            </div>
+            <div class="modal-actions">
+                <button id="back-to-landing-btn" class="btn-secondary">Back</button>
+                <button id="start-session-btn">Start Monitoring</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden">
+        <div class="modal-content">
+            <button id="close-settings-btn" class="close-btn">&times;</button>
+            <h1>Settings</h1>
+            
+            <div class="settings-row">
+                <label for="setting-sound-toggle">Slouch Alert Sound</label>
+                <input type="checkbox" id="setting-sound-toggle" class="toggle-switch">
+                <label class="toggle-switch-label" for="setting-sound-toggle"></label>
+            </div>
+
+            <div class="settings-row">
+                <label for="setting-delay-input">Slouch Alert Delay (seconds)</label>
+                <input type="number" id="setting-delay-input" min="1" max="30" value="3">
+            </div>
+
+            <div class="settings-row">
+                <label>Clear Session History</label>
+                <button id="clear-history-btn" class="btn-danger">Clear All Data</button>
+            </div>
+
+            <button id="save-settings-btn">Save Settings</button>
+        </div>
+    </div>
+
+    <!-- Themes Modal -->
+    <div id="themes-modal" class="hidden">
+        <div class="modal-content">
+            <button id="close-themes-btn" class="close-btn">&times;</button>
+            <h1>Themes</h1>
+            <p>Unlock new themes by completing challenges.</p>
+            <div id="theme-selector">
+                <!-- Theme options will be dynamically inserted here by ui.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Complete Modal -->
+    <div id="complete-modal" class="hidden">
+        <div class="modal-content large">
+            <div id="chart-view">
+                <h1>Session Complete</h1>
+                <p id="session-summary">Here's how you did.</p>
+                <div id="chart-filters">
+                    <button id="filter-today" class="chart-filter-btn">Today</button>
+                    <button id="filter-week" class="chart-filter-btn">This Week</button>
+                    <button id="filter-all" class="chart-filter-btn active">All Time</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="progress-chart"></canvas>
+                </div>
+            </div>
+            <div id="history-view" class="hidden">
+                <h1>Recent History</h1>
+                <div id="history-list"></div>
+            </div>
+            <div id="chart-view-actions" class="modal-actions">
+                <button class="btn-secondary close-complete-modal-btn">Back to Main</button>
+                <button id="new-session-btn" class="btn-landing">
+                    <i class="fas fa-play-circle"></i> New Session
+                </button>
+                <button id="show-history-btn" class="btn-landing-secondary">
+                     <i class="fas fa-chart-line"></i> History
+                </button>
+            </div>
+            <div id="history-view-actions" class="modal-actions hidden">
+                <button class="btn-secondary close-complete-modal-btn">Back to Main</button>
+                <button id="new-session-btn-from-history" class="btn-landing">
+                    <i class="fas fa-play-circle"></i> New Session
+                </button>
+                <button id="show-chart-btn" class="btn-landing-secondary">
+                    <i class="fas fa-chart-pie"></i> Chart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Landing Page -->
+    <div id="landing-page">
+        <div class="landing-content">
+            <!-- START: Replaced icon with image tag -->
+            <div class="landing-logo">
+                <img src="./logo.png" alt="Posture Coach Logo">
+            </div>
+            <!-- END: Replaced icon with image tag -->
+            <h1>AI Posture Coach</h1>
+            <p>Your personal wellness companion. Start a session to begin monitoring.</p>
+            <div class="landing-actions">
+                <button id="landing-start-btn" class="btn-landing">
+                    <i class="fas fa-play-circle"></i> Start Session
+                </button>
+                <button id="landing-themes-btn" class="btn-landing-secondary">
+                    <i class="fas fa-palette"></i> Themes
+                </button>
+                <button id="landing-settings-btn" class="btn-landing-secondary">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+                <button id="landing-history-btn" class="btn-landing-secondary">
+                    <i class="fas fa-chart-line"></i> View Progress
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Application UI -->
+    <div id="main-app-wrapper" class="hidden">
+        <div class="header-container">
+            <h1>AI Posture Coach</h1>
+            <button id="open-settings-btn" class="icon-btn">
+                <i class="fas fa-cog"></i>
+            </button>
+        </div>
+        <div id="main-content-area">
+            <div id="webcam-container">
+                <video id="live-video" autoplay playsinline muted></video>
+            </div>
+            <div id="sidebar">
+                <div id="timer-display" class="hidden">
+                    Time Remaining: <span id="time-left"></span>
+                </div>
+                <div id="status-panel">
+                    <h2>SYSTEM STATUS</h2>
+                    <div id="status" class="away">AWAITING SESSION START</div>
+                    <p id="instructions">Configure your session in the pop-up.</p>
+                </div>
+                <button id="stop-session-btn" class="hidden">Stop Session</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="alert-sound" src="alert.mp3" preload="auto"></audio>
+    <audio id="complete-sound" src="complete.mp3" preload="auto"></audio>
+    <script src="./ui.js"></script>
+</body>
+</html>
